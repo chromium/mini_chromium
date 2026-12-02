@@ -8,6 +8,7 @@
 
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include "base/strings/utf_string_conversion_utils.h"
 #include "build/build_config.h"
@@ -42,9 +43,13 @@ bool UTF8ToUTF16(const char* src, size_t src_len, std::u16string* output) {
   return ConvertUnicode(src, src_len, output);
 }
 
+bool UTF8ToUTF16(std::string_view src, std::u16string* output) {
+  return UTF8ToUTF16(src.data(), src.size(), output);
+}
+
 std::u16string UTF8ToUTF16(std::string_view utf8) {
   std::u16string ret;
-  UTF8ToUTF16(utf8.data(), utf8.length(), &ret);
+  std::ignore = UTF8ToUTF16(utf8, &ret);
   return ret;
 }
 
@@ -53,9 +58,13 @@ bool UTF16ToUTF8(const char16_t* src, size_t src_len, std::string* output) {
   return ConvertUnicode(src, src_len, output);
 }
 
+bool UTF16ToUTF8(std::u16string_view src, std::string* output) {
+  return UTF16ToUTF8(src.data(), src.size(), output);
+}
+
 std::string UTF16ToUTF8(std::u16string_view utf16) {
   std::string ret;
-  UTF16ToUTF8(utf16.data(), utf16.length(), &ret);
+  std::ignore = UTF16ToUTF8(utf16, &ret);
   return ret;
 }
 
