@@ -6,7 +6,7 @@ declare_args() {
   # The minimum runtime iOS version that built products are expected to run
   # on.  If empty, the toolchain will choose its own default, typically the
   # most recent OS version.
-  ios_deployment_target = "14.0"
+  ios_deployment_target = "16.0"
 
   # SDK path to use. When empty this will use the default SDK based on the
   # value of use_ios_simulator.
