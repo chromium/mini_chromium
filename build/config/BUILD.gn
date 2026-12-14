@@ -151,7 +151,7 @@ config("default") {
       "-fvisibility=hidden",
     ]
 
-    cflags_c = [ "-std=c11" ]
+    cflags_c = [ "-std=c23" ]
     cflags_cc = [ "-std=c++23" ]
     cflags_objc = cflags_c
     cflags_objcc = cflags_cc
@@ -258,6 +258,9 @@ config("default") {
       "/wd4996",  # 'X' was declared deprecated.
     ]
 
+    # clang-cl doesn't accept /std:c23, so use /std:clatest, which selects
+    # C23 with the current toolchain.
+    cflags_c = [ "/std:clatest" ]
     cflags_cc = [ "/std:c++23preview" ]
 
     if (mini_chromium_is_clang) {
