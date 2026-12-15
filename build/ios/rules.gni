@@ -62,45 +62,45 @@ template("create_signed_bundle") {
     bundle_resources_dir = bundle_contents_dir
     bundle_executable_dir = bundle_contents_dir
 
-    code_signing_script =
+    post_processing_script =
         "//third_party/mini_chromium/mini_chromium/build/ios/codesign.py"
-    code_signing_sources = [ _bundle_executable_path ]
-    code_signing_outputs = [ "$bundle_executable_dir/$_output_name" ]
+    post_processing_sources = [ _bundle_executable_path ]
+    post_processing_outputs = [ "$bundle_executable_dir/$_output_name" ]
 
     if (ios_enable_code_signing) {
-      code_signing_outputs +=
+      post_processing_outputs +=
           [ "$bundle_contents_dir/_CodeSignature/CodeResources" ]
     }
 
     if (defined(invoker.extra_system_frameworks)) {
       foreach(_framework, invoker.extra_system_frameworks) {
-        code_signing_outputs += [ "$bundle_contents_dir/Frameworks/" +
-                                  get_path_info(_framework, "file") ]
+        post_processing_outputs += [ "$bundle_contents_dir/Frameworks/" +
+                                     get_path_info(_framework, "file") ]
       }
     }
 
-    code_signing_args = [
+    post_processing_args = [
       "code-sign-bundle",
       "-t=" + ios_sdk_name,
       "-i=" + ios_code_signing_identity,
       "-b=" + rebase_path(_bundle_executable_path, root_build_dir),
     ]
-    code_signing_args += [ rebase_path(bundle_root_dir, root_build_dir) ]
+    post_processing_args += [ rebase_path(bundle_root_dir, root_build_dir) ]
     if (!ios_enable_code_signing) {
-      code_signing_args += [ "--disable-code-signature" ]
+      post_processing_args += [ "--disable-code-signature" ]
     }
     if (defined(invoker.extra_system_frameworks)) {
       # All framework in extra_system_frameworks are expected to be
       # system framework and the path to be already system absolute
       # so do not use rebase_path here.
       foreach(_framework, invoker.extra_system_frameworks) {
-        code_signing_args += [ "-F=" + _framework ]
+        post_processing_args += [ "-F=" + _framework ]
       }
     }
 
     _entitlements_path =
         "//third_party/mini_chromium/mini_chromium/build/ios/entitlements.plist"
-    code_signing_args +=
+    post_processing_args +=
         [ "-e=" + rebase_path(_entitlements_path, root_build_dir) ]
 
     # Bundle ID should respect rfc1034 and replace _ with -.
